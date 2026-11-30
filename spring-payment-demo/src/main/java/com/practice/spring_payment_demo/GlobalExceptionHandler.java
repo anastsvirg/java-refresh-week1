@@ -1,5 +1,6 @@
 package com.practice.spring_payment_demo;
 
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
@@ -13,5 +14,11 @@ public class GlobalExceptionHandler {
 
         ErrorResponse errorResponse = new ErrorResponse("ERROR", "Invalid payment amount!");
         return ResponseEntity.badRequest().body(errorResponse);
+    }
+
+    @ExceptionHandler(PaymentNotFoundException.class)
+    public ResponseEntity<ErrorResponse> handlePaymentException(PaymentNotFoundException ex) {
+        ErrorResponse errorResponse = new ErrorResponse("ERROR", ex.getMessage());
+        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(errorResponse);
     }
 }

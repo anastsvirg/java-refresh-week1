@@ -1,11 +1,14 @@
 package com.practice.spring_payment_demo;
 
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
 
 import jakarta.validation.Valid;
+
+import java.util.List;
 
 import org.springframework.http.ResponseEntity;
 
@@ -35,6 +38,16 @@ public class PaymentController {
                 amount,
                 "Payment request processed");
         return ResponseEntity.ok(response);
+    }
+
+    @GetMapping("/payments")
+    public ResponseEntity<List<PaymentDetailsResponse>> getAllPaymentDetails() {
+        return ResponseEntity.ok(paymentService.getAllPayments());
+    }
+
+    @GetMapping("/payments/{id}")
+    public ResponseEntity<PaymentDetailsResponse> getPaymentDetails(@PathVariable Long id) {
+        return ResponseEntity.ok(paymentService.getPaymentById(id));
     }
 
 }
