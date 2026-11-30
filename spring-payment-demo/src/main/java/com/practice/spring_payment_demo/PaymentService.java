@@ -36,8 +36,8 @@ public class PaymentService {
                 payment.getCreatedAt());
     }
 
-    public List<PaymentDetailsResponse> getAllPayments() {
-        List<Payment> payments = paymentRepository.findAll();
+    private List<PaymentDetailsResponse> toResponseList(
+            List<Payment> payments) {
         List<PaymentDetailsResponse> paymentDTOs = new ArrayList<>();
         for (Payment payment : payments) {
             paymentDTOs.add(toResponse(payment));
@@ -45,9 +45,28 @@ public class PaymentService {
         return paymentDTOs;
     }
 
+    public List<PaymentDetailsResponse> getAllPayments() {
+        return toResponseList(paymentRepository.findAll());
+    }
+
     public PaymentDetailsResponse getPaymentById(Long id) {
         return toResponse(paymentRepository.findById(id)
                 .orElseThrow(() -> new PaymentNotFoundException(id)));
+    }
+
+    public List<PaymentDetailsResponse> getPaymentsByStatus(String status) {
+        return toResponseList(paymentRepository.findByStatus(status));
+    }
+
+    public List<PaymentDetailsResponse> getPaymentsAboveAmount(BigDecimal amount) {
+        return toResponseList(paymentRepository.findByAmountGreaterThan(amount));
+    }
+
+    public List<PaymentDetailsResponse> getPaymentsBetweenAmounts(BigDecimal minAmount, BigDecimal maxAmount) {
+        if (minAmount.compareTo(maxAmount) > 0) {
+            throw new IllegalArgumentException("Minimal amount is greater than maximum one!");
+        }
+        return toResponseList(paymentRepository.findByAmountBetween(minAmount, maxAmount));
     }
 
 }
